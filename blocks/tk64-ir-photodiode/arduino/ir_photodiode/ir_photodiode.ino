@@ -1,49 +1,38 @@
-// Note: This program requires IRremote library
-// Installation: Tools → Manage Libraries → Search "IRremote" → Install
+/*
+  Infrared Receiver - first reading                     TK64 / /p/tk64
 
-#include <IRremote.h>  // Import infrared receiver library
+  Wiring. Count from the square pad on the TinkerBlock board, parts
+  up, header at the bottom:
 
-// Pin number: change this to match your wiring
-#define IR_RX_PIN 2  // Arduino digital pin connected to SIGNAL (e.g. D2)
+    GND    -> GND
+    VCC    -> 3V3 on an ESP32, ESP32-S3 or Pico; 5V on an Uno.
+              Your board's logic voltage: strong infrared takes
+              SIGNAL to about VCC - 0.4 V.
+    NC     -> nothing   (unconnected on the board)
+    SIGNAL -> GPIO 4 on an ESP32-S3, GPIO 34 on an ESP32,
+              A0 on an Uno, GP26 on a Raspberry Pi Pico
 
-// Create infrared receiver object
-IRrecv irrecv(IR_RX_PIN);
-decode_results results;  // Store decoding results
+  Arduino IDE
+    Tools > Board                 your board, e.g. ESP32S3 Dev Module
+    Tools > Port                  the one that appears when you plug in
+    Tools > USB CDC On Boot       Enabled   (ESP32-S3 only)
+    No library needed.
+*/
+
+// The analog pin SIGNAL is wired to.
+// Uno: A0. ESP32: 34. ESP32-S3: 4. Pico: 26.
+const int IR_PIN = 4;
 
 void setup() {
-  // Start serial for debugging (9600 baud)
-  Serial.begin(9600);
-  
-  // Start infrared reception
-  irrecv.enableIRIn();
-  
-  Serial.println("Infrared receiver program started");
-  Serial.println("Waiting to receive infrared signal...");
+  Serial.begin(115200);
 }
 
 void loop() {
-  // Check if infrared signal received
-  if (irrecv.decode(&results)) {
-    // Signal received, print decoding results
-    Serial.print("Infrared signal received, decoded value: 0x");
-    Serial.println(results.value, HEX);  // Display in hexadecimal
-    
-    // Identify common infrared remote codes
-    switch(results.value) {
-      case 0xFF00FF:  // Example: a button on a remote
-        Serial.println("Button 1 pressed");
-        break;
-      case 0xFF807F:  // Example: another button on a remote
-        Serial.println("Button 2 pressed");
-        break;
-      default:
-        Serial.println("Unknown button");
-        break;
-    }
-    
-    // Continue receiving next signal
-    irrecv.resume();
+  // The mean of 16 reads, to steady the number.
+  long sum = 0;
+  for (int i = 0; i < 16; i++) {
+    sum += analogRead(IR_PIN);     // more infrared, higher
   }
-  
-  delay(100);  // Brief delay
+  Serial.println(sum / 16);
+  delay(200);
 }

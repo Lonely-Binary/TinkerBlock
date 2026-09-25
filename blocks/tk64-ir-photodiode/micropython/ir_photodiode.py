@@ -1,34 +1,37 @@
-# Note: This program requires micropython-ir library
-# Installation: Copy ir.py file to Pico
+"""
+  Infrared Receiver - first reading, MicroPython       TK64 / /p/tk64
 
-# Import required modules
-from machine import Pin  # GPIO control
-import time              # For delay (time.sleep)
+  Wiring. Count from the square pad on the TinkerBlock board, parts
+  up, header at the bottom:
 
-# Pin number: change this to match your wiring
-IR_RX_PIN = 0  # GPIO connected to SIGNAL (e.g. GPIO 0)
+    GND    -> GND
+    VCC    -> 3V3   (never 5V: strong infrared takes SIGNAL to
+              about VCC - 0.4 V)
+    NC     -> nothing   (unconnected on the board)
+    SIGNAL -> GPIO 4 on an ESP32-S3, GPIO 34 on an ESP32,
+              GP26 on a Raspberry Pi Pico
 
-# Create pin object
-ir_rx = Pin(IR_RX_PIN, Pin.IN)  # Set infrared receiver pin as input mode
+  Thonny
+    Run > Configure interpreter   MicroPython (ESP32) or
+                                  MicroPython (Raspberry Pi Pico)
+    Save it to the board as main.py to run it on every power-up.
+    Nothing to install: machine, sys and time are built in.
+"""
 
-print("Infrared receiver program started")
-print("Waiting to receive infrared signal...")
+import sys
+import time
+from machine import ADC, Pin
 
-# Variables
-last_state = 1  # Previous pin state (default HIGH)
+# The GPIO number SIGNAL is wired to. ESP32: 34. ESP32-S3: 4. Pico: 26.
+IR_PIN = 4
 
-# Main loop: runs forever
+adc = ADC(Pin(IR_PIN))
+if sys.platform == "esp32":           # ESP32 and ESP32-S3
+    adc.atten(ADC.ATTN_11DB)          # the full range, to about 3.1 V
+
 while True:
-    # Read pin state
-    current_state = ir_rx.value()
-    
-    # Detect signal change (HIGH to LOW indicates signal received)
-    if current_state == 0 and last_state == 1:
-        print("Infrared signal detected")
-        # Note: Complete decoding requires micropython-ir library
-        # This is just simple signal change detection
-    
-    # Update previous state
-    last_state = current_state
-    
-    time.sleep(0.01)  # Brief delay
+    total = 0
+    for _ in range(16):               # the mean of 16 reads
+        total += adc.read_u16()       # more infrared, higher
+    print(total // 16)
+    time.sleep_ms(200)
