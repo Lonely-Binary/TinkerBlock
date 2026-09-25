@@ -1,62 +1,34 @@
-from machine import Pin
+"""
+  TM1637 4-Digit Display - colon and points        TK51 / /p/tk51
+
+  Wiring. No pad on this board is square, so go by the names
+  printed on the back: GND, VCC, clock, data. Seen from the
+  display side with the header on the left, GND is the top pin.
+
+    GND   -> GND
+    VCC   -> 3V3 on an ESP32 or ESP32-S3, 3V3(OUT) on a Pico.
+             Never 5V: the pull-ups would put 5 V on your pins.
+    CLOCK -> GPIO 18 on an ESP32, GPIO 4 on an ESP32-S3,
+             GP2 on a Raspberry Pi Pico
+    DATA  -> GPIO 19 on an ESP32, GPIO 5 on an ESP32-S3,
+             GP3 on a Raspberry Pi Pico
+
+  Thonny
+    Run > Configure interpreter   MicroPython (ESP32) or
+                                  MicroPython (Raspberry Pi Pico)
+    Save tm1637.py from this folder to the board first.
+"""
+
 import time
+from tm1637 import TM1637, COLON
 
-# Raspberry Pi Pico: CLOCK on GP0, DATA on GP1. Change for your board.
-clk = Pin(0, Pin.IN)     # released — the board's 10 kohm resistor holds it high
-dio = Pin(1, Pin.IN)
+# CLOCK, DATA. ESP32: 18, 19. ESP32-S3: 4, 5. Pico: 2, 3.
+display = TM1637(18, 19)
 
-DIGITS = (0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F)
-
-def low(p):
-    p.init(Pin.OUT, value=0)         # pull the wire down to 0 V
-def high(p):
-    p.init(Pin.IN)                   # let go, and the resistor pulls it up
-def pause():
-    time.sleep_us(100)
-
-def write_byte(b):
-    for _ in range(8):               # least significant bit first, unlike I2C
-        low(clk); pause()
-        if b & 1:
-            high(dio)
-        else:
-            low(dio)
-        pause()
-        high(clk); pause()
-        b >>= 1
-    low(clk); high(dio); pause()     # ninth clock: the chip answers
-    high(clk); pause()
-    ack = dio.value() == 0
-    if ack:
-        low(dio)
-    pause()
-    low(clk); pause()
-    return ack
-
-def start():
-    low(dio); pause()
-
-def stop():
-    low(dio); pause()
-    high(clk); pause()
-    high(dio); pause()
-
-def show(segments, brightness=4):
-    start(); write_byte(0x40); stop()                # write, address steps itself
-    start(); write_byte(0xC0)                        # begin at the leftmost digit
-    for s in segments:
-        write_byte(s)
-    stop()
-    start(); write_byte(0x88 | brightness); stop()   # display on, brightness 0-7
-
-def number(n, colon=False):
-    segs = [DIGITS[int(c)] for c in "%04d" % (n % 10000)]
-    if colon:
-        segs[1] |= 0x80              # the colon is the second digit's point
-    show(segs)
-
+# 12:34 on a clock panel, 12.34 on a digit panel: the same four
+# bytes. The colon blinks once a second.
 while True:
-    number(1234, colon=True)
-    time.sleep(1)
-    number(1234)
-    time.sleep(1)
+    display.number(1234, COLON, True)
+    time.sleep_ms(500)
+    display.number(1234, 0, True)
+    time.sleep_ms(500)
