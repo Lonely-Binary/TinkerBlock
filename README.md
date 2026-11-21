@@ -19,11 +19,18 @@ blocks/<tk code>-<name>/
   micropython/<script>.py          ESP32, ESP32-S3 or Raspberry Pi Pico
   extras/                          examples the handbook does not walk through
 workshop/<lesson>/<sketch>/<sketch>.ino
+kits/<kit code>/<lab>/<sketch>/<sketch>.ino   builds that use several blocks
 ```
 
 The handbook sketches open with a comment naming the wiring, counted from the
 square pad, and the Arduino IDE settings they need. Open an `.ino` from its own
 folder, or copy a `.py` to the board with Thonny.
+
+## Kits
+
+| Code | Kit | Folder | Labs | Tutorial |
+| --- | --- | --- | --- | --- |
+| tkbu | TinkerBlock UNO R3 Starter Kit | [`kits/tkbu`](kits/tkbu) | 18 | [handbook](https://learn.lonelybinary.com/manuals/tkbu) |
 
 ## Blocks
 
