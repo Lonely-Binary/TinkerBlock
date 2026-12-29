@@ -79,18 +79,20 @@ void loop() {
   lastReportMs = now;
 
   if (parser.charsProcessed() < 10) {
-    Serial.println("nothing from the GPS: check VCC, GND, and that TX goes to the receive pin");
+    Serial.println("nothing from the GPS: check VCC, GND and TX");
     return;
   }
 
   if (!parser.location.isValid()) {
     // Sentences are arriving but they hold no position yet.
     Serial.print("no fix yet, satellites in use: ");
-    Serial.println(parser.satellites.isValid() ? parser.satellites.value() : 0);
+    int sats = 0;
+    if (parser.satellites.isValid()) sats = parser.satellites.value();
+    Serial.println(sats);
     return;
   }
 
-  // Decimal degrees: north and east are positive, south and west negative.
+  // Decimal degrees: north and east positive, south and west negative.
   Serial.print(parser.location.lat(), 6);
   Serial.print(", ");
   Serial.print(parser.location.lng(), 6);

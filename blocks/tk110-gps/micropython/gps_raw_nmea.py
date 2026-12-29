@@ -35,7 +35,7 @@ GPS_TX_PIN = 17
 # The GPS talks at 9600 baud out of the box.
 gps = UART(1, baudrate=9600, tx=Pin(GPS_TX_PIN), rx=Pin(GPS_RX_PIN))
 
-print("TK110 GPS: every sentence the module sends, as it sends it")
+print("TK110 GPS: every sentence, as the module sends it")
 
 last_line = time.ticks_ms()
 while True:
@@ -45,10 +45,10 @@ while True:
         try:
             print(line.decode().strip())
         except UnicodeError:
-            pass    # a damaged line: skip it, the next burst is a second away
+            pass    # a damaged line: the next burst is a second away
     elif time.ticks_diff(time.ticks_ms(), last_line) > 5000:
         # The module sends a burst of sentences every second, fix or
         # no fix. Five seconds of silence means the wiring, not the sky.
-        print("nothing from the GPS: check VCC, GND, and that TX goes to the receive pin")
+        print("nothing from the GPS: check VCC, GND and TX")
         last_line = time.ticks_ms()
     time.sleep_ms(20)

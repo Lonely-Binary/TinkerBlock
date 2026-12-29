@@ -58,7 +58,7 @@ void setup() {
 #else
   gps.begin(GPS_BAUD);
 #endif
-  Serial.println("TK110 GPS: every sentence the module sends, as it sends it");
+  Serial.println("TK110 GPS: every sentence, as the module sends it");
 }
 
 void loop() {
@@ -72,7 +72,7 @@ void loop() {
   // Five seconds of silence means the wiring, not the sky.
   unsigned long now = millis();
   if (now - lastByteMs > 5000 && now - lastHintMs > 5000) {
-    Serial.println("nothing from the GPS: check VCC, GND, and that TX goes to the receive pin");
+    Serial.println("nothing from the GPS: check VCC, GND and TX");
     lastHintMs = now;
   }
 }

@@ -62,7 +62,8 @@ def to_degrees(value, hemisphere):
     return result
 
 
-fix = {"lat": None, "lon": None, "alt": None, "sats": 0, "date": "", "time": ""}
+fix = {"lat": None, "lon": None, "alt": None, "sats": 0,
+       "date": "", "time": ""}
 sentences = 0
 
 
@@ -92,7 +93,8 @@ def read_sentence(line):
         if len(f[1]) >= 6:
             fix["time"] = f[1][0:2] + ":" + f[1][2:4] + ":" + f[1][4:6]
         if len(f[9]) == 6:
-            fix["date"] = "20" + f[9][4:6] + "-" + f[9][2:4] + "-" + f[9][0:2]
+            d = f[9]
+            fix["date"] = "20" + d[4:6] + "-" + d[2:4] + "-" + d[0:2]
 
 
 print("TK110 GPS: position and time")
@@ -109,11 +111,12 @@ while True:
     if time.ticks_diff(time.ticks_ms(), last_report) >= REPORT_MS:
         last_report = time.ticks_ms()
         if sentences == 0:
-            print("nothing from the GPS: check VCC, GND, and that TX goes to the receive pin")
+            print("nothing from the GPS: check VCC, GND and TX")
         elif fix["lat"] is None:
             print("no fix yet, satellites in use:", fix["sats"])
         else:
             # The time is UTC, not your local time.
             print("{:.6f}, {:.6f}  alt {} m  sats {}  {} {} UTC".format(
-                fix["lat"], fix["lon"], fix["alt"], fix["sats"], fix["date"], fix["time"]))
+                fix["lat"], fix["lon"], fix["alt"], fix["sats"],
+                fix["date"], fix["time"]))
     time.sleep_ms(10)
